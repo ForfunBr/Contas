@@ -4,18 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contas da Casa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contas">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#12111f;--sf:#1c1a33;--sf2:#25224352;--ln:#34305a;--tx:#ece9ff;--mu:#9a95c7;--vi:#8b7cff;--am:#ffb454;--rd:#ff6b7a;--gr:#4fd1a5}
+:root{--bg:#12111f;--sf:#1c1a33;--sf2:#25224352;--ln:#34305a;--tx:#ece9ff;--mu:#9a95c7;--vi:#8b7cff;--am:#ffb454;--rd:#ff6b7a;--gr:#4fd1a5;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 Figtree,system-ui,sans-serif;padding:20px 20px 100px;max-width:1100px;margin-inline:auto}
 h1,h2,.big{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0}
 h1{font-size:26px}
 h2{font-size:18px;margin-bottom:12px}
-header{margin-bottom:16px}
+header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:16px}
+header h1{text-align:center}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button,.btn{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
 button:hover,.btn:hover{border-color:var(--vi)}
@@ -32,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--vi);outline-off
 .stat.late b{color:var(--rd)}.stat.soon b{color:var(--am)}.stat.ok b{color:var(--gr)}
 .drop{border:2px dashed var(--ln);border-radius:14px;padding:16px;text-align:center;color:var(--mu);margin-bottom:20px;cursor:pointer}
 .drop.on{border-color:var(--vi);color:var(--tx)}
-.cols{display:grid;grid-template-columns:1fr 1.6fr;gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px}
 .next{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--ln)}
 .next:last-child{border:0}
@@ -56,7 +64,7 @@ tr.paid td{opacity:.5}
 .tag{font-size:11px;color:var(--am);display:block}
 .empty{color:var(--mu);padding:14px 0}
 .lab{color:var(--mu);font-size:13px;display:flex;gap:6px;align-items:center}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--sf);border:1px solid var(--vi);border-radius:10px;padding:10px 16px;display:none;max-width:90vw;z-index:9}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--sf);border:1px solid var(--vi);border-radius:10px;padding:10px 16px;display:none;max-width:90vw;z-index:30}
 .hero>*,.cols>*,#tabGraf>*{min-width:0}
 .tw{max-width:100%}
 .io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -69,6 +77,53 @@ tr.paid td{opacity:.5}
 .cd{display:flex;gap:8px;align-items:stretch;margin-top:4px}
 .cd code{flex:1;min-width:0;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
 .cd button,.cd a{padding:8px 12px;font-size:13px;white-space:nowrap;display:flex;align-items:center;color:var(--tx);text-decoration:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border-radius:99px;padding:6px 14px;font-size:13px}
+.chips button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font-weight:600}
+.sheet table{table-layout:fixed;min-width:900px;border:1px solid var(--ln)}
+.sheet th,.sheet td{border:1px solid var(--ln);padding:0}
+.sheet th{padding:10px;background:#25224f;color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left}
+.sheet tbody tr:nth-child(even){background:#ffffff08}
+.sheet tr.paid td{opacity:1}
+.sheet tr.paid input{opacity:.55}
+.sheet td input{background:transparent;border:0;border-radius:0;padding:11px 10px;width:100%;font-size:14px}
+.sheet td input:focus{background:#8b7cff22;outline:2px solid var(--vi);outline-offset:-2px}
+.sheet td input.num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet .rn{width:48px;text-align:center;color:var(--mu);font-size:12px}
+.sheet td.c{text-align:center}
+.st{border:0;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:600}
+.st.open{background:#8b7cff30;color:var(--vi)}.st.late{background:#ff6b7a30;color:var(--rd)}.st.paid{background:#4fd1a530;color:var(--gr)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--am);margin-left:4px}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--vi);border:0;color:#15112e;font-size:30px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #000a;z-index:8}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:18px;padding:0;width:min(440px,92vw)}
+dialog::backdrop{background:#000b}
+.dform{display:grid;gap:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.dform label{display:grid;gap:4px;color:var(--mu);font-size:13px}
+.dform input{font-size:15px;padding:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 button{padding:12px}
+@media(min-width:801px){.fab{right:28px;bottom:28px}}
+@media(max-width:800px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0}}
+.io2{margin-top:10px}
+.io2.one{grid-template-columns:1fr}
+.rcb{border-radius:8px;padding:5px 12px;font-size:12px}
+.rcd{width:min(900px,96vw);max-height:92vh;overflow:auto}
+.rch{position:sticky;top:0;z-index:1;background:var(--sf);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln)}
+.rch b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rch div{display:flex;gap:8px;flex-shrink:0}
+#rcBody{padding:12px}
+#rcBody img,#rcBody canvas{width:100%;display:block;margin-bottom:10px;border-radius:8px;background:#fff}
+.menu{width:44px;height:44px;border-radius:50%;background:var(--vi);border:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menu i{display:block;width:20px;height:3.5px;border-radius:3px;background:#fff}
+.ovl{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .25s;z-index:19}
+.ovl.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,82vw);background:var(--sf);border-right:1px solid var(--ln);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:20;overflow-y:auto}
+.drawer.open{transform:none;visibility:visible}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.dh b{font:700 20px 'Bricolage Grotesque',sans-serif}
+.dl{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.dbtn{width:100%;padding:14px;text-align:left}
+.dbtn[hidden]{display:none}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .cw{position:relative;height:320px}
 .up{color:var(--rd)}.dn{color:var(--gr)}
@@ -82,7 +137,9 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
 </head>
 <body>
 <header>
+  <button class="menu" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><i></i><i></i><i></i></button>
   <h1>Contas da casa</h1>
+  <span></span>
 </header>
 <input type="file" id="fPdf" accept="application/pdf" multiple hidden>
 <input type="file" id="fXls" accept=".xlsx,.xls" hidden>
@@ -105,24 +162,16 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
 <section class="cols">
   <div class="card"><h2>Próximas contas</h2><div id="next"></div></div>
   <div class="card">
-    <h2>Extrato das contas a pagar</h2>
-    <form class="add" id="form">
-      <input name="d" placeholder="Descrição (ex.: Luz)" required>
-      <input name="t" type="date" required>
-      <input name="v" placeholder="Valor" inputmode="decimal" required>
-      <button class="pri" type="submit">Adicionar conta</button>
-    </form>
-    <label class="lab"><input type="checkbox" class="chk" id="showPaid"> Mostrar contas pagas</label>
-    <div class="tw"><table>
-      <thead><tr><th>Pago</th><th>Vencimento</th><th>Descrição</th><th class="n" style="text-align:right">Valor</th><th style="text-align:right">Acumulado</th><th></th></tr></thead>
+    <h2>Extrato</h2>
+    <div class="chips" id="chips">
+      <button class="on" data-f="all">Todas</button><button data-f="open">Em aberto</button><button data-f="late">Vencidas</button><button data-f="paid">Pagas</button>
+    </div>
+    <div class="tw sheet"><table>
+      <thead><tr><th class="rn">#</th><th style="width:140px">Data</th><th style="width:190px">Nome</th><th style="width:230px">Descrição</th><th style="width:140px">Vencimento</th><th style="width:120px">Valor</th><th style="width:120px">Status</th><th style="width:150px">Comprovante</th><th style="width:44px"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </div>
 </section>
-<div class="io">
-  <button id="bImp">Importar planilha</button>
-  <button id="bExp">Exportar planilha</button>
-</div>
 </div>
 
 <div id="tabGraf" hidden>
@@ -145,6 +194,28 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
   </div>
 </div>
 
+<div class="ovl" id="ovl"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menu">
+  <div class="dh"><b>Menu</b><button class="x" id="dClose" aria-label="Fechar menu">✕</button></div>
+  <div class="dl">Planilha</div>
+  <button class="dbtn" id="bImp">Importar planilha</button>
+  <button class="dbtn" id="bExp">Exportar planilha</button>
+  <div class="dl">GitHub e app</div>
+  <button class="dbtn" id="bGit">Atualizar do GitHub</button>
+  <button class="dbtn" id="bInst" hidden>Instalar app</button>
+</aside>
+<input type="file" id="fRc" accept="application/pdf,image/*" hidden>
+<dialog id="rcDlg" class="rcd"><div class="rch"><b id="rcName"></b><div><button type="button" id="rcOpen">Abrir</button><button type="button" id="rcClose" class="pri">Fechar</button></div></div><div id="rcBody"></div></dialog>
+<button id="fab" class="fab" aria-label="Adicionar conta">+</button>
+<dialog id="dlg"><form id="form" class="dform">
+  <h2>Nova conta</h2>
+  <label>Nome<input name="d" required placeholder="Ex.: Luz"></label>
+  <label>Descrição<input name="n" placeholder="Ex.: Conta de julho"></label>
+  <div class="row2"><label>Vencimento<input name="t" type="date" required></label><label>Valor<input name="v" inputmode="decimal" required placeholder="0,00"></label></div>
+  <label>Código de barras (opcional)<input name="c" inputmode="numeric"></label>
+  <label>Pix ou link de pagamento (opcional)<input name="p"></label>
+  <div class="row2"><button type="button" id="cancel">Cancelar</button><button class="pri" type="submit">Salvar conta</button></div>
+</form></dialog>
 <nav class="bar" aria-label="Abas">
   <button id="tCon" class="on" data-t="contas">Contas</button>
   <button id="tGra" data-t="graf">Gráfico</button>
@@ -153,7 +224,7 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
 
 <script>
 var $=function(s){return document.querySelector(s)};
-var bills=[];
+var bills=[],filter='all';
 var KEY='contas-da-casa-v1';
 var brl=function(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 var today=function(){var d=new Date();d.setHours(0,0,0,0);return d};
@@ -170,8 +241,11 @@ var toNum=function(s){
   return parseFloat(s)||0;
 };
 function toast(m){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},4500)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(bills))}catch(e){}}
-function load(){try{var r=localStorage.getItem(KEY);if(r)bills=JSON.parse(r)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(bills));localStorage.setItem(KEY+'-dirty','1')}catch(e){}}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r)bills=JSON.parse(r)}catch(e){}
+  bills.forEach(function(b){if(!b.created){var t=parseInt(String(b.id).slice(0,8),36);b.created=(t>1e12&&t<4e12)?toIso(new Date(t)):''}});
+}
 
 /* ---------- leitura de PDF ---------- */
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -226,10 +300,10 @@ async function addPdfs(files){
     if(!/pdf$/i.test(f.name)&&f.type!=='application/pdf')continue;
     try{
       var pd=await readPdf(f),r=extract(pd.text,pd.links);
-      bills.push({id:uid(),desc:f.name.replace(/\.pdf$/i,''),due:r.due,val:r.val,paid:false,file:f.name,auto:true,code:r.code,pix:r.pix});
+      bills.push({id:uid(),desc:f.name.replace(/\.pdf$/i,''),due:r.due,val:r.val,paid:false,file:f.name,auto:true,code:r.code,pix:r.pix,created:toIso(today()),note:''});
       if(r.due&&r.val)ok++;else miss.push(f.name);
     }catch(e){
-      bills.push({id:uid(),desc:f.name.replace(/\.pdf$/i,''),due:'',val:0,paid:false,file:f.name,auto:true});
+      bills.push({id:uid(),desc:f.name.replace(/\.pdf$/i,''),due:'',val:0,paid:false,file:f.name,auto:true,created:toIso(today())});
       miss.push(f.name);
     }
   }
@@ -247,19 +321,80 @@ function cellDate(v){
 }
 function importXls(buf){
   var wb=XLSX.read(buf,{type:'array',cellDates:true});
-  var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
-  bills=rows.filter(function(r){return r['Descrição']||r['Valor']}).map(function(r){
-    return {id:uid(),desc:String(r['Descrição']||''),due:cellDate(r['Vencimento']),val:toNum(r['Valor']),
-      paid:/pag/i.test(String(r['Status']||''))&&!/pagar|aberto|pendente/i.test(String(r['Status'])),file:String(r['Arquivo']||''),code:String(r['Código de barras']||'').replace(/\D/g,''),pix:String(r['Pix']||'').trim()};
+  var ws=wb.Sheets['Contas']||wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+  bills=rows.filter(function(r){return r['Nome']||r['Descrição']||r['Valor']}).map(function(r){
+    var novo=('Nome' in r);
+    return {id:String(r['ID']||'')||uid(),desc:String(novo?r['Nome']:(r['Descrição']||'')),note:novo?String(r['Descrição']||''):'',
+      due:cellDate(r['Vencimento']),val:toNum(r['Valor']),paid:/^pago/i.test(String(r['Status']||'').trim()),
+      paidAt:cellDate(r['Pago em']),created:cellDate(r['Data'])||toIso(today()),file:String(r['Arquivo']||''),
+      code:String(r['Código de barras']||'').replace(/\D/g,''),pix:String(r['Pix']||'').trim()};
   });
+  var seen={};bills.forEach(function(b){if(seen[b.id])b.id=uid();seen[b.id]=1});
   save();render();toast(bills.length+' conta(s) carregada(s) da planilha.');
 }
-function exportXls(){
-  var data=bills.map(function(b){return {'Descrição':b.desc,'Vencimento':b.due?parseIso(b.due):'','Valor':b.val,'Status':b.paid?'Pago':'A pagar','Arquivo':b.file||'','Código de barras':b.code||'','Pix':b.pix||''}});
-  var ws=XLSX.utils.json_to_sheet(data,{cellDates:true});
-  ws['!cols']=[{wch:30},{wch:14},{wch:12},{wch:10},{wch:30},{wch:50},{wch:40}];
-  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Contas');
-  XLSX.writeFile(wb,'contas.xlsx',{cellDates:true});
+function utc(s){var p=s.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]))}
+async function exportXls(){
+  if(typeof ExcelJS==='undefined'){toast('A biblioteca de planilha não carregou. Verifique a internet e tente de novo.');return}
+  var INK='FF2A2457',ZEBRA='FFF5F3FF',thin={style:'thin',color:{argb:'FFD9D5F5'}},bd={top:thin,left:thin,bottom:thin,right:thin};
+  var STY={'Pago':['FFD5F5E8','FF1B7F5C'],'Vencido':['FFFFE0E3','FFC0392B'],'Em aberto':['FFFFF1D6','FFB26A00']};
+  var MONEY='"R$" #,##0.00';
+  function fill(c){return {type:'pattern',pattern:'solid',fgColor:{argb:c}}}
+  function head(ws){
+    var h=ws.getRow(1);h.height=28;
+    h.eachCell(function(c){c.font={bold:true,color:{argb:'FFFFFFFF'},size:11};c.fill=fill(INK);c.alignment={vertical:'middle',horizontal:'center'};c.border=bd});
+    ws.views=[{state:'frozen',ySplit:1,showGridLines:false}];
+  }
+  function body(r,i){r.height=22;r.eachCell({includeEmpty:true},function(c){c.border=bd;c.alignment={vertical:'middle'};if(i%2)c.fill=fill(ZEBRA)})}
+  var wb=new ExcelJS.Workbook();wb.creator='Contas da casa';
+
+  var ws=wb.addWorksheet('Contas',{properties:{tabColor:{argb:'FF8B7CFF'}}});
+  ws.columns=[{header:'Data',key:'created',width:13},{header:'Nome',key:'desc',width:26},{header:'Descrição',key:'note',width:30},{header:'Vencimento',key:'due',width:14},{header:'Valor',key:'val',width:14},{header:'Status',key:'st',width:13},{header:'Pago em',key:'paidAt',width:13},{header:'Código de barras',key:'code',width:52},{header:'Pix',key:'pix',width:44},{header:'Arquivo',key:'file',width:30},{header:'Comprovante',key:'rc',width:28},{header:'ID',key:'id',width:12}];
+  head(ws);
+  sorted(bills).forEach(function(b,i){
+    var st=statusOf(b);
+    var r=ws.addRow({created:b.created?utc(b.created):null,desc:b.desc,note:b.note||'',due:b.due?utc(b.due):null,val:b.val,st:st,paidAt:b.paidAt?utc(b.paidAt):null,code:b.code||'',pix:b.pix||'',file:b.file||'',rc:(rcMeta[b.id]||{}).name||'',id:b.id});
+    body(r,i);
+    ['created','due','paidAt'].forEach(function(k){var c=r.getCell(k);c.numFmt='dd/mm/yyyy';c.alignment={vertical:'middle',horizontal:'center'}});
+    r.getCell('val').numFmt=MONEY;
+    var sc=r.getCell('st');sc.fill=fill(STY[st][0]);sc.font={bold:true,color:{argb:STY[st][1]}};sc.alignment={vertical:'middle',horizontal:'center'};
+    ['code','pix'].forEach(function(k){r.getCell(k).numFmt='@'});
+    r.getCell('id').font={size:9,color:{argb:'FF9A95C7'}};
+  });
+  ws.autoFilter={from:'A1',to:'L1'};
+
+  var ru=wb.addWorksheet('Resumo',{properties:{tabColor:{argb:'FF4FD1A5'}}});
+  ru.columns=[{header:'Indicador',key:'k',width:30},{header:'Valor',key:'v',width:20}];
+  head(ru);
+  var open=bills.filter(function(b){return !b.paid}),
+      late=open.filter(function(b){return b.due&&daysTo(b.due)<0}),
+      soon=open.filter(function(b){return b.due&&daysTo(b.due)>=0&&daysTo(b.due)<=7});
+  var sum=function(l){return l.reduce(function(a,b){return a+b.val},0)};
+  [['Total a pagar',sum(open),MONEY],['Vencidas (valor)',sum(late),MONEY],['Vencidas (contas)',late.length,'0'],['Vencem em 7 dias',sum(soon),MONEY],['Contas em aberto',open.length,'0'],['Contas pagas',bills.length-open.length,'0'],['Total já pago',sum(bills.filter(function(b){return b.paid})),MONEY],['Gerado em',utc(toIso(today())),'dd/mm/yyyy']].forEach(function(x,i){
+    var r=ru.addRow({k:x[0],v:x[1]});body(r,i);
+    r.getCell('k').font={bold:true};r.getCell('v').numFmt=x[2];r.getCell('v').alignment={vertical:'middle',horizontal:'right'};
+  });
+
+  var pm=wb.addWorksheet('Por mês',{properties:{tabColor:{argb:'FFFFB454'}}});
+  pm.columns=[{header:'Mês',key:'m',width:12},{header:'Pagas',key:'pg',width:16},{header:'Em aberto',key:'ab',width:16},{header:'Total',key:'t',width:16},{header:'Variação (R$)',key:'dv',width:16},{header:'Variação (%)',key:'dp',width:14}];
+  head(pm);
+  var md=monthsData();
+  md.forEach(function(x,i){
+    var pr=i?md[i-1].total:null;
+    var r=pm.addRow({m:x.label,pg:x.paid,ab:x.open,t:x.total,dv:pr===null?null:x.total-pr,dp:pr?(x.total-pr)/pr:null});
+    body(r,i);
+    ['pg','ab','t','dv'].forEach(function(k){r.getCell(k).numFmt=MONEY});
+    r.getCell('dp').numFmt='+0.0%;-0.0%;0.0%';
+    var dv=r.getCell('dv').value;
+    if(dv){var col={font:{bold:true,color:{argb:dv>0?'FFC0392B':'FF1B7F5C'}}};r.getCell('dv').font=col.font;r.getCell('dp').font=col.font}
+  });
+
+  var buf=await wb.xlsx.writeBuffer();
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='contas.xlsx';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  try{localStorage.setItem(KEY+'-dirty','0')}catch(e){}
 }
 
 /* ---------- tela ---------- */
@@ -291,19 +426,26 @@ function render(){
     return '<div class="next"><div><b>'+esc(b.desc||'Sem nome')+'</b><small>'+br(b.due)+' · '+brl(b.val)+'</small></div><span class="pill '+w[1]+'">'+w[0]+'</span></div>';
   }).join(''):'<div class="empty">Tudo pago por aqui. Adicione PDFs para ver as próximas contas.</div>';
 
-  var showPaid=$('#showPaid').checked,acc=0;
-  var list=sorted(bills).filter(function(b){return showPaid||!b.paid});
-  $('#rows').innerHTML=list.length?list.map(function(b){
-    if(!b.paid)acc+=b.val;
+  var list=sorted(bills).filter(function(b){
+    var st=statusOf(b);
+    return filter==='all'||(filter==='open'&&st==='Em aberto')||(filter==='late'&&st==='Vencido')||(filter==='paid'&&st==='Pago');
+  });
+  $('#rows').innerHTML=list.length?list.map(function(b,i){
+    var st=statusOf(b),c=st==='Pago'?'paid':st==='Vencido'?'late':'open';
     return '<tr class="'+(b.paid?'paid':'')+'" data-id="'+b.id+'">'+
-      '<td><input type="checkbox" class="chk" data-f="paid" '+(b.paid?'checked':'')+' aria-label="Marcar como paga"></td>'+
+      '<td class="rn">'+(i+1)+(b.auto?'<span class="dot" title="Lido do PDF, confira os valores"></span>':'')+'</td>'+
+      '<td><input type="date" data-f="created" value="'+esc(b.created||'')+'"></td>'+
+      '<td><input data-f="desc" value="'+esc(b.desc)+'"></td>'+
+      '<td><input data-f="note" value="'+esc(b.note||'')+'" placeholder="—"></td>'+
       '<td><input type="date" data-f="due" value="'+esc(b.due)+'"></td>'+
-      '<td><input data-f="desc" value="'+esc(b.desc)+'">'+(b.auto?'<span class="tag">lido do PDF, confira</span>':'')+'</td>'+
-      '<td class="n"><input data-f="val" inputmode="decimal" value="'+b.val.toFixed(2).replace('.',',')+'" style="text-align:right"></td>'+
-      '<td class="n">'+(b.paid?'':brl(acc))+'</td>'+
-      '<td><button class="x" data-del aria-label="Remover conta">✕</button></td></tr>';
-  }).join(''):'<tr><td colspan="6" class="empty">Nenhuma conta ainda. Adicione PDFs, importe a planilha ou cadastre uma conta acima.</td></tr>';
+      '<td><input class="num" data-f="val" inputmode="decimal" value="'+b.val.toFixed(2).replace('.',',')+'"></td>'+
+      '<td class="c"><button class="st '+c+'" data-pay title="Toque para alternar entre pago e em aberto">'+st+'</button></td>'+
+      '<td class="c">'+(rcMeta[b.id]?'<button class="rcb" data-rc="view">Ver</button> <button class="x" data-rc="del" aria-label="Remover comprovante">✕</button>':'<button class="rcb" data-rc="add">Anexar</button>')+'</td>'+
+      '<td class="c"><button class="x" data-del aria-label="Remover conta">✕</button></td></tr>';
+  }).join(''):'<tr><td colspan="9" class="empty" style="padding:14px">Nenhuma conta aqui. Toque no + para cadastrar ou adicione PDFs.</td></tr>';
 }
+
+function statusOf(b){return b.paid?'Pago':(b.due&&daysTo(b.due)<0?'Vencido':'Em aberto')}
 
 /* ---------- contas não pagas ---------- */
 function fmtCode(c){
@@ -388,6 +530,123 @@ document.querySelector('nav.bar').addEventListener('click',function(e){
   var b=e.target.closest('button');if(b)setTab(b.dataset.t);
 });
 
+/* ---------- comprovantes (IndexedDB, ficam só neste aparelho) ---------- */
+var rcMeta={},rcFor=null,rcUrl=null,dbp=null;
+function db(){
+  if(!dbp)dbp=new Promise(function(res,rej){
+    var r=indexedDB.open('contas-casa',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('rc',{keyPath:'id'})};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+  });
+  return dbp;
+}
+function tx(mode,fn){
+  return db().then(function(d){
+    return new Promise(function(res,rej){
+      var t=d.transaction('rc',mode),q=fn(t.objectStore('rc'));
+      t.oncomplete=function(){res(q&&q.result)};
+      t.onerror=t.onabort=function(){rej(t.error)};
+    });
+  });
+}
+function loadReceipts(){
+  tx('readonly',function(st){return st.getAll()}).then(function(a){
+    (a||[]).forEach(function(r){rcMeta[r.id]={name:r.name,type:r.type}});render();
+  }).catch(function(){});
+}
+async function viewReceipt(id){
+  try{
+    var rec=await tx('readonly',function(st){return st.get(id)});
+    if(!rec){delete rcMeta[id];render();toast('Comprovante não encontrado neste aparelho.');return}
+    if(rcUrl)URL.revokeObjectURL(rcUrl);
+    rcUrl=URL.createObjectURL(rec.blob);
+    $('#rcName').textContent=rec.name;
+    var body=$('#rcBody');body.innerHTML='';
+    $('#rcDlg').showModal();
+    if(/^image\//.test(rec.type)){
+      var im=new Image();im.alt='Comprovante de pagamento';im.src=rcUrl;body.appendChild(im);
+    }else if(rec.type==='application/pdf'||/\.pdf$/i.test(rec.name)){
+      var pdf=await pdfjsLib.getDocument({data:await rec.blob.arrayBuffer()}).promise;
+      var w=Math.max(body.clientWidth-24,280),dpr=Math.min(window.devicePixelRatio||1,2);
+      for(var i=1;i<=Math.min(pdf.numPages,10);i++){
+        var pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:w/v1.width*dpr});
+        var cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;body.appendChild(cv);
+        await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      }
+    }else body.textContent='Não dá para visualizar este tipo de arquivo aqui. Use o botão Abrir.';
+  }catch(e){toast('Não consegui abrir o comprovante.')}
+}
+$('#fRc').onchange=async function(e){
+  var f=e.target.files[0];e.target.value='';
+  if(!f||!rcFor)return;
+  var id=rcFor;
+  try{
+    await tx('readwrite',function(st){return st.put({id:id,name:f.name,type:f.type||'',blob:f,at:Date.now()})});
+    rcMeta[id]={name:f.name,type:f.type};
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(x){}
+    render();
+    var b=bills.find(function(x){return x.id===id});
+    toast(b&&!b.paid?'Comprovante anexado. Toque no status para marcar como paga.':'Comprovante anexado.');
+  }catch(x){toast('Não consegui salvar o comprovante neste modo. Abra o app pelo link do GitHub.')}
+};
+$('#rcClose').onclick=function(){$('#rcDlg').close()};
+$('#rcDlg').addEventListener('close',function(){$('#rcBody').innerHTML=''});
+$('#rcOpen').onclick=function(){if(rcUrl)window.open(rcUrl,'_blank')};
+
+/* ---------- planilha no GitHub ---------- */
+var SHEET_URL='https://forfunbr.github.io/Contas/contas.xlsx';
+function dirty(){var f=null;try{f=localStorage.getItem(KEY+'-dirty')}catch(e){}return f===null?bills.length>0:f==='1'}
+function hashBuf(buf){var a=new Uint8Array(buf),h=5381;for(var i=0;i<a.length;i++)h=((h<<5)+h+a[i])|0;return h+':'+a.length}
+async function pullGithub(manual){
+  try{
+    if(manual)toast('Buscando a planilha no GitHub…');
+    var r=await fetch(SHEET_URL+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status);
+    var buf=await r.arrayBuffer(),h=hashBuf(buf),last=null;
+    try{last=localStorage.getItem(KEY+'-hash')}catch(e){}
+    if(h===last){
+      if(!manual)return;
+      if(!dirty()){toast('A planilha já está atualizada.');return}
+    }
+    if(dirty()){
+      if(!manual){toast('Há uma versão nova da planilha no GitHub. Toque em "Atualizar do GitHub" para carregar (isso substitui o que mudou neste aparelho).');return}
+      if(!confirm('Há alterações neste aparelho que não foram exportadas. Substituir pela planilha do GitHub?'))return;
+    }
+    importXls(buf);
+    try{localStorage.setItem(KEY+'-hash',h);localStorage.setItem(KEY+'-dirty','0')}catch(e){}
+    toast('Planilha atualizada do GitHub: '+bills.length+' conta(s).');
+  }catch(e){
+    if(manual)toast('Não consegui baixar o contas.xlsx do GitHub. Confira a internet e se o arquivo está no repositório.');
+  }
+}
+$('#bGit').onclick=function(){pullGithub(true)};
+
+/* ---------- instalar como app ---------- */
+var deferred=null;
+var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function showInstall(on){$('#bInst').hidden=!on}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showInstall(true)});
+window.addEventListener('appinstalled',function(){deferred=null;showInstall(false);toast('App instalado.')});
+$('#bInst').onclick=async function(){
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;showInstall(false)}
+  else if(location.protocol!=='https:')toast('Para instalar, abra https://forfunbr.github.io/Contas/ no Chrome do celular.');
+  else if(ios)toast('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+  else toast('Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".');
+};
+if(!standalone)showInstall(true);
+
+/* ---------- aba lateral ---------- */
+function drawer(open){
+  $('#drawer').classList.toggle('open',open);$('#ovl').classList.toggle('open',open);
+  $('#drawer').setAttribute('aria-hidden',String(!open));$('#menuBtn').setAttribute('aria-expanded',String(open));
+  if(open)$('#dClose').focus();else $('#menuBtn').focus();
+}
+$('#menuBtn').onclick=function(){drawer(true)};
+$('#ovl').onclick=$('#dClose').onclick=function(){drawer(false)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')drawer(false)});
+$('#drawer').addEventListener('click',function(e){if(e.target.closest('.dbtn'))setTimeout(function(){drawer(false)},0)});
+
 /* ---------- eventos ---------- */
 $('#rows').addEventListener('change',function(e){
   var tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;
@@ -398,15 +657,41 @@ $('#rows').addEventListener('change',function(e){
   save();render();
 });
 $('#rows').addEventListener('click',function(e){
+  var rc=e.target.closest('[data-rc]');
+  if(rc){
+    var rid=rc.closest('tr').dataset.id,act=rc.dataset.rc;
+    if(act==='add'){rcFor=rid;$('#fRc').click()}
+    else if(act==='view')viewReceipt(rid);
+    else if(act==='del'&&confirm('Remover o comprovante desta conta?')){
+      tx('readwrite',function(st){return st.delete(rid)}).then(function(){delete rcMeta[rid];render()});
+    }
+    return;
+  }
+  var tg=e.target.closest('[data-pay]');
+  if(tg){
+    var pb=bills.find(function(x){return x.id===tg.closest('tr').dataset.id});
+    if(pb){pb.paid=!pb.paid;pb.paidAt=pb.paid?toIso(today()):'';save();render()}
+    return;
+  }
   if(!e.target.hasAttribute('data-del'))return;
   var id=e.target.closest('tr').dataset.id;
+  if(rcMeta[id]){tx('readwrite',function(st){return st.delete(id)});delete rcMeta[id]}
   bills=bills.filter(function(b){return b.id!==id});save();render();
 });
-$('#showPaid').addEventListener('change',render);
+$('#chips').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('#chips button').forEach(function(x){x.classList.toggle('on',x===b)});
+  render();
+});
+var dlg=$('#dlg');
+$('#fab').onclick=function(){$('#form').reset();dlg.showModal();$('#form').d.focus()};
+$('#cancel').onclick=function(){dlg.close()};
+dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
 $('#form').addEventListener('submit',function(e){
   e.preventDefault();var f=e.target;
-  bills.push({id:uid(),desc:f.d.value.trim(),due:f.t.value,val:toNum(f.v.value),paid:false,file:''});
-  f.reset();save();render();
+  bills.push({id:uid(),desc:f.d.value.trim(),note:f.n.value.trim(),due:f.t.value,val:toNum(f.v.value),paid:false,file:'',created:toIso(today()),code:f.c.value.replace(/\D/g,''),pix:f.p.value.trim()});
+  dlg.close();save();render();toast('Conta adicionada.');
 });
 $('#drop').onclick=function(){$('#fPdf').click()};
 $('#fPdf').onchange=function(e){addPdfs(e.target.files);e.target.value=''};
@@ -436,8 +721,9 @@ dz.addEventListener('drop',function(e){addPdfs(e.dataTransfer.files)});
 
 /* ---------- início ---------- */
 load();render();
-// no GitHub Pages: se existir contas.xlsx ao lado da página e nada foi salvo, carrega sozinho
-if(!bills.length){fetch('contas.xlsx').then(function(r){return r.ok?r.arrayBuffer():Promise.reject()}).then(importXls).catch(function(){})}
+loadReceipts();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+if(navigator.onLine!==false)pullGithub(false);
 </script>
 </body>
 </html>
