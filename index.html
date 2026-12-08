@@ -124,6 +124,12 @@ dialog::backdrop{background:#000b}
 .dl{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
 .dbtn{width:100%;padding:14px;text-align:left}
 .dbtn[hidden]{display:none}
+select{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:9px;font:inherit;min-width:0}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.flt #fq{grid-column:1/-1}
+.flt #fclr{grid-column:1/-1}
+.fsum{color:var(--mu);font-size:13px;margin-bottom:10px}
+@media(min-width:801px){.flt{grid-template-columns:2fr 1fr 1.3fr 1fr auto}.flt #fq,.flt #fclr{grid-column:auto}}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .cw{position:relative;height:320px}
 .up{color:var(--rd)}.dn{color:var(--gr)}
@@ -166,6 +172,25 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
     <div class="chips" id="chips">
       <button class="on" data-f="all">Todas</button><button data-f="open">Em aberto</button><button data-f="late">Vencidas</button><button data-f="paid">Pagas</button>
     </div>
+    <div class="flt">
+      <input id="fq" type="search" placeholder="Buscar por nome ou descrição" aria-label="Buscar">
+      <select id="fm" aria-label="Filtrar por mês"><option value="">Todos os meses</option></select>
+      <select id="fo" aria-label="Ordenar por">
+        <option value="due">Vencimento: mais próximo</option>
+        <option value="dfar">Vencimento: mais distante</option>
+        <option value="vmax">Maior valor</option>
+        <option value="vmin">Menor valor</option>
+        <option value="name">Nome (A–Z)</option>
+        <option value="new">Cadastro mais recente</option>
+      </select>
+      <select id="fr" aria-label="Filtrar por comprovante">
+        <option value="">Comprovante: todos</option>
+        <option value="with">Com comprovante</option>
+        <option value="without">Sem comprovante</option>
+      </select>
+      <button type="button" id="fclr" hidden>Limpar filtros</button>
+    </div>
+    <div class="fsum" id="fsum"></div>
     <div class="tw sheet"><table>
       <thead><tr><th class="rn">#</th><th style="width:140px">Data</th><th style="width:190px">Nome</th><th style="width:230px">Descrição</th><th style="width:140px">Vencimento</th><th style="width:120px">Valor</th><th style="width:120px">Status</th><th style="width:150px">Comprovante</th><th style="width:44px"></th></tr></thead>
       <tbody id="rows"></tbody>
@@ -224,7 +249,7 @@ nav.bar button.on{background:var(--vi);border-color:var(--vi);color:#15112e;font
 
 <script>
 var $=function(s){return document.querySelector(s)};
-var bills=[],filter='all';
+var bills=[],filter='all',F={q:'',m:'',o:'due',r:''};
 var KEY='contas-da-casa-v1';
 var brl=function(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 var today=function(){var d=new Date();d.setHours(0,0,0,0);return d};
@@ -426,10 +451,10 @@ function render(){
     return '<div class="next"><div><b>'+esc(b.desc||'Sem nome')+'</b><small>'+br(b.due)+' · '+brl(b.val)+'</small></div><span class="pill '+w[1]+'">'+w[0]+'</span></div>';
   }).join(''):'<div class="empty">Tudo pago por aqui. Adicione PDFs para ver as próximas contas.</div>';
 
-  var list=sorted(bills).filter(function(b){
-    var st=statusOf(b);
-    return filter==='all'||(filter==='open'&&st==='Em aberto')||(filter==='late'&&st==='Vencido')||(filter==='paid'&&st==='Pago');
-  });
+  fillMonths();
+  var list=visibleBills(),active=filterActive();
+  $('#fsum').textContent=list.length+' de '+bills.length+' conta(s) · '+brl(list.reduce(function(a,b){return a+b.val},0));
+  $('#fclr').hidden=!active;
   $('#rows').innerHTML=list.length?list.map(function(b,i){
     var st=statusOf(b),c=st==='Pago'?'paid':st==='Vencido'?'late':'open';
     return '<tr class="'+(b.paid?'paid':'')+'" data-id="'+b.id+'">'+
@@ -442,9 +467,46 @@ function render(){
       '<td class="c"><button class="st '+c+'" data-pay title="Toque para alternar entre pago e em aberto">'+st+'</button></td>'+
       '<td class="c">'+(rcMeta[b.id]?'<button class="rcb" data-rc="view">Ver</button> <button class="x" data-rc="del" aria-label="Remover comprovante">✕</button>':'<button class="rcb" data-rc="add">Anexar</button>')+'</td>'+
       '<td class="c"><button class="x" data-del aria-label="Remover conta">✕</button></td></tr>';
-  }).join(''):'<tr><td colspan="9" class="empty" style="padding:14px">Nenhuma conta aqui. Toque no + para cadastrar ou adicione PDFs.</td></tr>';
+  }).join(''):'<tr><td colspan="9" class="empty" style="padding:14px">'+(active?'Nenhuma conta com esses filtros.':'Nenhuma conta aqui. Toque no + para cadastrar ou adicione PDFs.')+'</td></tr>';
 }
 
+function visibleBills(){
+  var q=F.q.trim().toLowerCase();
+  var l=bills.filter(function(b){
+    var st=statusOf(b);
+    if(filter==='open'&&st!=='Em aberto')return false;
+    if(filter==='late'&&st!=='Vencido')return false;
+    if(filter==='paid'&&st!=='Pago')return false;
+    if(F.m==='none'){if(b.due)return false}
+    else if(F.m&&(b.due||'').slice(0,7)!==F.m)return false;
+    if(F.r==='with'&&!rcMeta[b.id])return false;
+    if(F.r==='without'&&rcMeta[b.id])return false;
+    if(q&&((b.desc||'')+' '+(b.note||'')).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  var o=F.o;
+  l.sort(function(a,b){
+    if(o==='vmax')return b.val-a.val;
+    if(o==='vmin')return a.val-b.val;
+    if(o==='dfar')return (b.due||'').localeCompare(a.due||'');
+    if(o==='name')return (a.desc||'').localeCompare(b.desc||'','pt-BR');
+    if(o==='new')return (b.created||'').localeCompare(a.created||'');
+    return (a.due||'9999').localeCompare(b.due||'9999');
+  });
+  return l;
+}
+function filterActive(){return filter!=='all'||!!F.q.trim()||!!F.m||!!F.r||F.o!=='due'}
+function fillMonths(){
+  var set={},none=false;
+  bills.forEach(function(b){if(b.due)set[b.due.slice(0,7)]=1;else none=true});
+  if(F.m==='none'&&!none)F.m='';
+  if(F.m&&F.m!=='none'&&!set[F.m])F.m='';
+  var el=$('#fm');
+  el.innerHTML='<option value="">Todos os meses</option>'+Object.keys(set).sort().reverse().map(function(k){
+    var p=k.split('-');return '<option value="'+k+'">'+MES[+p[1]-1]+'/'+p[0]+'</option>';
+  }).join('')+(none?'<option value="none">Sem vencimento</option>':'');
+  el.value=F.m;
+}
 function statusOf(b){return b.paid?'Pago':(b.due&&daysTo(b.due)<0?'Vencido':'Em aberto')}
 
 /* ---------- contas não pagas ---------- */
@@ -684,6 +746,16 @@ $('#chips').addEventListener('click',function(e){
   document.querySelectorAll('#chips button').forEach(function(x){x.classList.toggle('on',x===b)});
   render();
 });
+$('#fq').addEventListener('input',function(e){F.q=e.target.value;render()});
+$('#fm').addEventListener('change',function(e){F.m=e.target.value;render()});
+$('#fo').addEventListener('change',function(e){F.o=e.target.value;render()});
+$('#fr').addEventListener('change',function(e){F.r=e.target.value;render()});
+$('#fclr').onclick=function(){
+  F={q:'',m:'',o:'due',r:''};filter='all';
+  $('#fq').value='';$('#fo').value='due';$('#fr').value='';
+  document.querySelectorAll('#chips button').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});
+  render();
+};
 var dlg=$('#dlg');
 $('#fab').onclick=function(){$('#form').reset();dlg.showModal();$('#form').d.focus()};
 $('#cancel').onclick=function(){dlg.close()};
